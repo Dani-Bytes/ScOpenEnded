@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.collections.FXCollections?>
+<?import java.lang.String?>
+
+<!--
+    Ticket Machine GUI Application
+    This FXML defines the user interface for a train/bus ticket purchasing system.
+    
+    Features:
+    - Transport type selection (Train/Bus)
+    - Destination selection via ComboBox
+    - Ticket type selection (One-Way/Return)
+    - Passenger category selection (Adult/Child/Senior)
+    - Quantity selection via Spinner
+    - Real-time price calculation
+    - Purchase confirmation with receipt display
+    
+    @author SCOEL053 Lab
+    @version 1.0
+-->
+<ScrollPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="org.example.scoel053.HelloController"
+            fitToWidth="true" 
+            style="-fx-background-color: #2c3e50;">
+    <VBox spacing="15.0" 
+          style="-fx-background-color: linear-gradient(to bottom, #2c3e50, #3498db);">
+        
+        <padding>
+            <Insets bottom="20.0" left="25.0" right="25.0" top="20.0"/>
+        </padding>
+    
+    <!-- Header Section -->
+    <Label text="🎫 Ticket Machine" 
+           style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+    <Separator/>
+    
+    <!-- Main Content Grid -->
+    <GridPane hgap="15.0" vgap="12.0">
+        
+        <!-- Transport Type Selection -->
+        <Label text="Transport Type:" GridPane.columnIndex="0" GridPane.rowIndex="0"
+               style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+        <HBox spacing="15.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+            <RadioButton fx:id="trainRadio" text="🚂 Train" 
+                         style="-fx-text-fill: white; -fx-font-size: 13px;"
+                         onAction="#onTransportTypeChanged">
+                <toggleGroup>
+                    <ToggleGroup fx:id="transportGroup"/>
+                </toggleGroup>
+            </RadioButton>
+            <RadioButton fx:id="busRadio" text="🚌 Bus" toggleGroup="$transportGroup"
+                         style="-fx-text-fill: white; -fx-font-size: 13px;"
+                         onAction="#onTransportTypeChanged"/>
+        </HBox>
+        
+        <!-- Destination Selection -->
+        <Label text="Destination:" GridPane.columnIndex="0" GridPane.rowIndex="1"
+               style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+        <ComboBox fx:id="destinationCombo" prefWidth="200.0" 
+                  GridPane.columnIndex="1" GridPane.rowIndex="1"
+                  promptText="Select destination"
+                  onAction="#onSelectionChanged"
+                  style="-fx-font-size: 13px;">
+        </ComboBox>
+        
+        <!-- Ticket Type Selection -->
+        <Label text="Ticket Type:" GridPane.columnIndex="0" GridPane.rowIndex="2"
+               style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+        <HBox spacing="15.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+            <RadioButton fx:id="oneWayRadio" text="One-Way" selected="true"
+                         style="-fx-text-fill: white; -fx-font-size: 13px;"
+                         onAction="#onSelectionChanged">
+                <toggleGroup>
+                    <ToggleGroup fx:id="ticketTypeGroup"/>
+                </toggleGroup>
+            </RadioButton>
+            <RadioButton fx:id="returnRadio" text="Return" toggleGroup="$ticketTypeGroup"
+                         style="-fx-text-fill: white; -fx-font-size: 13px;"
+                         onAction="#onSelectionChanged"/>
+        </HBox>
+        
+        <!-- Passenger Category Selection -->
+        <Label text="Passenger Type:" GridPane.columnIndex="0" GridPane.rowIndex="3"
+               style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+        <ComboBox fx:id="passengerCombo" prefWidth="200.0" 
+                  GridPane.columnIndex="1" GridPane.rowIndex="3"
+                  onAction="#onSelectionChanged"
+                  style="-fx-font-size: 13px;">
+            <items>
+                <FXCollections fx:factory="observableArrayList">
+                    <String fx:value="Adult (Full Price)"/>
+                    <String fx:value="Child (50% Off)"/>
+                    <String fx:value="Senior (30% Off)"/>
+                </FXCollections>
+            </items>
+        </ComboBox>
+        
+        <!-- Quantity Selection -->
+        <Label text="Quantity:" GridPane.columnIndex="0" GridPane.rowIndex="4"
+               style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+        <Spinner fx:id="quantitySpinner" prefWidth="100.0" 
+                 GridPane.columnIndex="1" GridPane.rowIndex="4"
+                 style="-fx-font-size: 13px;"/>
+        
+    </GridPane>
+    
+    <Separator/>
+    
+    <!-- Price Display Section -->
+    <VBox alignment="CENTER" spacing="8.0" 
+          style="-fx-background-color: rgba(255,255,255,0.15); -fx-background-radius: 10; -fx-padding: 15;">
+        <Label text="Total Price" style="-fx-font-size: 14px; -fx-text-fill: #ecf0f1;"/>
+        <Label fx:id="priceLabel" text="\$0.00" 
+               style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #2ecc71;"/>
+    </VBox>
+    
+    <Separator/>
+    
+    <!-- Money Insertion Section -->
+    <VBox spacing="10.0" 
+          style="-fx-background-color: rgba(46,204,113,0.2); -fx-background-radius: 10; -fx-padding: 15;">
+        <Label text="💵 Insert Money" 
+               style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+        
+        <!-- Coins Row -->
+        <HBox spacing="10.0" alignment="CENTER">
+            <Label text="Coins:" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+            <Button text="\$0.25" onAction="#onInsertMoney" 
+                    prefWidth="60.0" prefHeight="35.0"
+                    style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 50; -fx-cursor: hand;"/>
+            <Button text="\$0.50" onAction="#onInsertMoney" 
+                    prefWidth="60.0" prefHeight="35.0"
+                    style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 50; -fx-cursor: hand;"/>
+            <Button text="\$1.00" onAction="#onInsertMoney" 
+                    prefWidth="60.0" prefHeight="35.0"
+                    style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 50; -fx-cursor: hand;"/>
+        </HBox>
+        
+        <!-- Bills Row -->
+        <HBox spacing="10.0" alignment="CENTER">
+            <Label text="Bills:" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 0 4 0 0;"/>
+            <Button text="\$5" onAction="#onInsertMoney" 
+                    prefWidth="55.0" prefHeight="35.0"
+                    style="-fx-background-color: #16a085; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 3; -fx-cursor: hand;"/>
+            <Button text="\$10" onAction="#onInsertMoney" 
+                    prefWidth="55.0" prefHeight="35.0"
+                    style="-fx-background-color: #16a085; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 3; -fx-cursor: hand;"/>
+            <Button text="\$20" onAction="#onInsertMoney" 
+                    prefWidth="55.0" prefHeight="35.0"
+                    style="-fx-background-color: #16a085; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 3; -fx-cursor: hand;"/>
+            <Button text="\$50" onAction="#onInsertMoney" 
+                    prefWidth="55.0" prefHeight="35.0"
+                    style="-fx-background-color: #16a085; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 3; -fx-cursor: hand;"/>
+        </HBox>
+        
+        <!-- Money Inserted Display -->
+        <HBox alignment="CENTER" spacing="15.0" 
+              style="-fx-background-color: rgba(0,0,0,0.3); -fx-background-radius: 5; -fx-padding: 10;">
+            <VBox alignment="CENTER" spacing="3">
+                <Label text="Money Inserted" style="-fx-font-size: 11px; -fx-text-fill: #ecf0f1;"/>
+                <Label fx:id="insertedLabel" text="\$0.00" 
+                       style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #f39c12;"/>
+            </VBox>
+            <Separator orientation="VERTICAL"/>
+            <VBox alignment="CENTER" spacing="3">
+                <Label text="Change Due" style="-fx-font-size: 11px; -fx-text-fill: #ecf0f1;"/>
+                <Label fx:id="changeLabel" text="\$0.00" 
+                       style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+            </VBox>
+        </HBox>
+        
+        <!-- Return Money Button -->
+        <Button text="💰 Return Money" onAction="#onReturnMoney" 
+                prefWidth="150.0" prefHeight="30.0"
+                style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;"/>
+    </VBox>
+    
+    <Separator/>
+    
+    <!-- Action Buttons -->
+    <HBox spacing="15.0" alignment="CENTER">
+        <Button fx:id="purchaseButton" text="🛒 Purchase Ticket" 
+                onAction="#onPurchaseButtonClick"
+                prefWidth="150.0" prefHeight="40.0"
+                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;"/>
+        <Button fx:id="resetButton" text="🔄 Reset" 
+                onAction="#onResetButtonClick"
+                prefWidth="100.0" prefHeight="40.0"
+                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;"/>
+    </HBox>
+    
+    <Separator/>
+    
+    <!-- Receipt/Status Display Area -->
+    <Label text="Receipt:" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+    <TextArea fx:id="receiptArea" prefHeight="120.0" prefWidth="350.0"
+              editable="false" wrapText="true"
+              promptText="Your ticket details will appear here after purchase..."
+              style="-fx-font-family: 'Courier New'; -fx-font-size: 12px; -fx-control-inner-background: #ecf0f1;"/>
+    
+    <!-- Status Label -->
+    <Label fx:id="statusLabel" text="Please select transport type and destination"
+           style="-fx-font-size: 12px; -fx-text-fill: #f1c40f; -fx-font-style: italic;"/>
+    
+    </VBox>
+</ScrollPane>
